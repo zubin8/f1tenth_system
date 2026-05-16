@@ -185,3 +185,7 @@ Bring up with `ros2 launch f1tenth_stack sick_bringup_launch.py`.
 3. Subscribes to:
    - topic described in rpm_input_topic
    - topic described in servo_input_topic
+
+
+ros2 launch f1tenth_stack bringup_launch.py
+ros2 run key_teleop key_teleop --ros-args --params-file ~/colcon_ws/install/key_teleop/share/key_teleop/config/key_teleop.yaml
