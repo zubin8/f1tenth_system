@@ -1,0 +1,16 @@
+/**:
+  ros__parameters:
+    twist_topic: key_vel
+    ackermann_topic: teleop
+    # Match vesc_to_odom_node wheelbase in vesc.yaml (~25 cm F1TENTH).
+    wheelbase: 0.25
+    # Physical steering limit (rad); curvature cap uses tan(delta_max)/L.
+    max_steering_angle: 0.41
+    max_speed: 5.0
+    # Below this |vx|, use saturated curvature intent instead of omega/vx.
+    min_linear_denominator: 0.05
+    angular_deadband: 0.02
+    max_steering_rate: 3.5
+    max_linear_accel: 4.0
+    # 0 = none; (0,1] blends toward previous command for damping.
+    smoothing_alpha: 0.35

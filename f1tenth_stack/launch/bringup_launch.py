@@ -9,8 +9,8 @@
 # copies of the Software, and to permit persons to whom the Software is
 # furnished to do so, subject to the following conditions:
 
-# The above copyright notice and this permission notice shall be included in all
-# copies or substantial portions of the Software.
+# The above copyright notice and this permission notice shall be included in
+# all copies or substantial portions of the Software.
 
 # THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 # IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -22,19 +22,22 @@
 
 from launch import LaunchDescription
 from launch_ros.actions import Node
-from launch.substitutions import Command
 from launch.substitutions import LaunchConfiguration
 from launch.actions import DeclareLaunchArgument
-from launch.actions import IncludeLaunchDescription
-from launch_xml.launch_description_sources import XMLLaunchDescriptionSource
 from ament_index_python.packages import get_package_share_directory
 import os
 
+
 def generate_launch_description():
-    joy_teleop_config = os.path.join(
+    key_teleop_config = os.path.join(
+        get_package_share_directory('key_teleop'),
+        'config',
+        'key_teleop.yaml'
+    )
+    twist_ackermann_config = os.path.join(
         get_package_share_directory('f1tenth_stack'),
         'config',
-        'joy_teleop.yaml'
+        'twist_to_ackermann_teleop.yaml'
     )
     vesc_config = os.path.join(
         get_package_share_directory('f1tenth_stack'),
@@ -52,10 +55,14 @@ def generate_launch_description():
         'mux.yaml'
     )
 
-    joy_la = DeclareLaunchArgument(
-        'joy_config',
-        default_value=joy_teleop_config,
-        description='Descriptions for joy and joy_teleop configs')
+    key_teleop_la = DeclareLaunchArgument(
+        'key_teleop_config',
+        default_value=key_teleop_config,
+        description='Parameters for key_teleop (Twist on key_vel)')
+    twist_ack_la = DeclareLaunchArgument(
+        'twist_to_ackermann_config',
+        default_value=twist_ackermann_config,
+        description='Parameters for twist_to_ackermann_teleop')
     vesc_la = DeclareLaunchArgument(
         'vesc_config',
         default_value=vesc_config,
@@ -69,19 +76,20 @@ def generate_launch_description():
         default_value=mux_config,
         description='Descriptions for ackermann mux configs')
 
-    ld = LaunchDescription([joy_la, vesc_la, sensors_la, mux_la])
+    ld = LaunchDescription([
+        key_teleop_la, twist_ack_la, vesc_la, sensors_la, mux_la])
 
-    joy_node = Node(
-        package='joy',
-        executable='joy_node',
-        name='joy',
-        parameters=[LaunchConfiguration('joy_config')]
+    key_teleop_node = Node(
+        package='key_teleop',
+        executable='key_teleop',
+        name='key_teleop',
+        parameters=[LaunchConfiguration('key_teleop_config')]
     )
-    joy_teleop_node = Node(
-        package='joy_teleop',
-        executable='joy_teleop',
-        name='joy_teleop',
-        parameters=[LaunchConfiguration('joy_config')]
+    twist_to_ackermann_node = Node(
+        package='f1tenth_stack',
+        executable='twist_to_ackermann_teleop',
+        name='twist_to_ackermann_teleop',
+        parameters=[LaunchConfiguration('twist_to_ackermann_config')]
     )
     ackermann_to_vesc_node = Node(
         package='vesc_ackermann',
@@ -101,12 +109,12 @@ def generate_launch_description():
         name='vesc_driver_node',
         parameters=[LaunchConfiguration('vesc_config')]
     )
-    throttle_interpolator_node = Node(
+    throttle_interpolator_node = Node(  # noqa: F841
         package='f1tenth_stack',
         executable='throttle_interpolator',
         name='throttle_interpolator',
         parameters=[LaunchConfiguration('vesc_config')]
-    )
+    )  # optional; uncomment ld.add_action below to enable
     urg_node = Node(
         package='urg_node',
         executable='urg_node_driver',
@@ -124,17 +132,20 @@ def generate_launch_description():
         package='tf2_ros',
         executable='static_transform_publisher',
         name='static_baselink_to_laser',
-        arguments=['0.27', '0.0', '0.11', '0.0', '0.0', '0.0', 'base_link', 'laser']
+        arguments=[
+            '0.27', '0.0', '0.11', '0.0', '0.0', '0.0',
+            'base_link', 'laser',
+        ]
     )
 
     # finalize
-    ld.add_action(joy_node)
-    ld.add_action(joy_teleop_node)
+    # ld.add_action(key_teleop_node)
+    ld.add_action(twist_to_ackermann_node)
     ld.add_action(ackermann_to_vesc_node)
     ld.add_action(vesc_to_odom_node)
     ld.add_action(vesc_driver_node)
     # ld.add_action(throttle_interpolator_node)
-    ld.add_action(urg_node)
+    # ld.add_action(urg_node)
     ld.add_action(ackermann_mux_node)
     ld.add_action(static_tf_node)
 

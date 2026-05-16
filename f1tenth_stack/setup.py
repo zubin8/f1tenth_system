@@ -26,6 +26,7 @@ setup(
     entry_points={
         'console_scripts': [
             'throttle_interpolator = f1tenth_stack.throttle_interpolator:main',
+            'twist_to_ackermann_teleop = f1tenth_stack.twist_to_ackermann_teleop:main',
         ],
     },
 )
