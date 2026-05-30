@@ -111,14 +111,15 @@ class TwistToAckermannTeleop(Node):
         vx_in = max(-self._v_max, min(self._v_max, vx_in))
 
         # Soft denominator avoids omega/v blow-up near vx ~= 0.
+        # At vx == 0 there is no direction of motion, so default to forward
+        # (positive v_eps) so that sign(steer) follows sign(w_in). Using
+        # copysign(v_eps, w_in) here would cancel w_in's sign in w_in/vx_eff
+        # and make left/right turns produce the same steering angle.
         if abs(vx_in) > 1e-9:
             mag = max(abs(vx_in), self._v_eps)
             vx_eff = math.copysign(mag, vx_in)
         else:
-            if abs(w_in) <= self._w_eps:
-                vx_eff = self._v_eps
-            else:
-                vx_eff = math.copysign(self._v_eps, w_in)
+            vx_eff = self._v_eps
 
         kappa_raw = w_in / vx_eff
         lo, hi = -self._kappa_max, self._kappa_max
